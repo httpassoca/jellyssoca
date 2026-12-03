@@ -1,0 +1,14 @@
+node_modules/
+shots/
+ref/
+dist/
+tvshots/
+# regenerable / scratch output
+loader/frames/
+loader/preview/
+loader/loader-*-s*.webp
+loader/check.png
+icons/orig/
+icons/prev-*.png
+icons/*-sheet.png
+loader/contact.png

@@ -1,0 +1,626 @@
+/* jellyssoca shell layout — tokens only (dssoca tokens.css), no colour literals, no radius.
+   Component looks come from dssoca's vanilla.css; this file only places them. */
+
+#jss-shell,
+#jss-home {
+  --jss-safe-x: clamp(16px, 4.5vw, 64px);
+  --jss-top: var(--ss-shell-top-h);
+  --jss-frame: 3px;
+  font-family: var(--ss-font-body);
+  color: var(--ss-fg);
+}
+#jss-shell .sr-only,
+#jss-home .sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- shell */
+#jss-shell { display: none; }
+html:is([data-jss='on'],[data-jss='home']) #jss-shell { display: block; }
+
+#jss-shell .jss-top {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--jss-top);
+  z-index: 1000;
+  padding-inline-start: calc(var(--jss-safe-x) - var(--ss-panel-head-px));
+  background: var(--ss-bg);
+}
+html[data-jss='home'] #jss-shell .jss-top {
+  background: linear-gradient(var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 86%, transparent) 60%, color-mix(in srgb, var(--ss-bg) 40%, transparent));
+  border-block-end-color: transparent;
+}
+#jss-shell .jss-top .seg.logo { border-inline-end: 0; text-decoration: none; }
+#jss-shell .jss-top a.seg { color: var(--ss-fg-muted); text-decoration: none; }
+#jss-shell .jss-top a.seg:hover { color: var(--ss-fg); }
+#jss-shell .jss-top .seg .ss-kbd { margin-inline-start: var(--ss-s-1); }
+#jss-shell .jss-top .ws { border-inline-start: 1px solid var(--ss-line); }
+#jss-shell .jss-top a:focus-visible,
+#jss-shell .jss-bottom a:focus-visible {
+  outline: 2px solid var(--ss-primary);
+  outline-offset: -2px;
+}
+[data-jss-mode='tv'] #jss-shell .jss-top a:focus {
+  outline: var(--jss-frame) solid var(--ss-primary);
+  outline-offset: calc(var(--jss-frame) * -1);
+  color: var(--ss-fg-shine);
+}
+
+#jss-shell .jss-bottom { display: none; }
+#jss-shell .jss-desk { display: none; }
+[data-jss-mode='desktop'] #jss-shell .jss-desk,
+[data-jss-mode='desktop'] #jss-home .jss-desk { display: inline-flex; }
+#jss-home .jss-desk { display: none; }
+
+[data-jss-mode='mobile'] #jss-shell .jss-top .ws,
+[data-jss-mode='mobile'] #jss-shell .jss-hide-sm,
+[data-jss-mode='mobile'] #jss-shell .jss-top [data-nav='search'] { display: none; }
+[data-jss-mode='mobile'] #jss-shell .jss-bottom {
+  display: block;
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1000;
+}
+
+/* Jellyfin's own chrome, where ours replaces it */
+html:is([data-jss='on'],[data-jss='home']) .mainDrawer,
+html:is([data-jss='on'],[data-jss='home']) .mainDrawerButton,
+html:is([data-jss='on'],[data-jss='home']) .skinHeader .headerLeft,
+html:is([data-jss='on'],[data-jss='home']) .skinHeader .headerRight { display: none !important; }
+html:is([data-jss='on'],[data-jss='home']) .skinHeader {
+  inset-block-start: var(--jss-top, var(--ss-shell-top-h)) !important;
+  background: var(--ss-bg) !important;
+}
+html[data-jss='home'] .skinHeader { display: none !important; }
+/* Jellyfin's newer desktop layout draws an MUI app bar + drawer instead of .skinHeader */
+html:is([data-jss='on'],[data-jss='home']) .MuiAppBar-root,
+html:is([data-jss='on'],[data-jss='home']) .MuiDrawer-root { display: none !important; }
+html:is([data-jss='on'],[data-jss='home']) main.MuiBox-root { padding-top: 0 !important; margin-top: 0 !important; }
+html[data-jss-mode='mobile']:is([data-jss='on'],[data-jss='home']) .mainAnimatedPages,
+html[data-jss-mode='mobile']:is([data-jss='on'],[data-jss='home']) .page { padding-block-end: var(--ss-bottom-nav-h, var(--ss-shell-top-h)) !important; }
+
+/* ---------------------------------------------------------------- home */
+html[data-jss='home'] .homePage { padding-block-start: 0 !important; }
+html[data-jss='home'] .homePage > :not(#jss-home) { display: none !important; }
+
+#jss-home { position: relative; isolation: isolate; padding-block-end: var(--ss-s-12); }
+
+.jss-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-block-size: min(72vh, 760px);
+  padding: calc(var(--jss-top) + var(--ss-s-8)) var(--jss-safe-x) var(--ss-s-10);
+}
+.jss-hero[hidden] { display: none; }
+.jss-hero .art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ss-bg);
+}
+.jss-hero .bd {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: opacity var(--ss-dur) var(--ss-ease);
+}
+.jss-hero .bd:not([src]) { visibility: hidden; }
+.jss-hero.swap .bd { opacity: 0.3; }
+/* the scrim is one neutral — the page colour fading out — never a hue */
+.jss-hero .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 78%, transparent) 34%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 72%),
+    linear-gradient(0deg, var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 42%);
+}
+.jss-hero .body { inline-size: min(600px, 46vw); }
+.jss-hero .title { margin: 0 0 var(--ss-s-4); line-height: 1; }
+.jss-hero .logo {
+  display: block;
+  max-inline-size: min(100%, 440px);
+  max-block-size: 140px;
+  object-fit: contain;
+  object-position: left bottom;
+}
+.jss-hero .logo[hidden] { display: none; }
+.jss-hero .txt {
+  font: 400 clamp(32px, 4.2vw, 60px) / 1.05 var(--ss-font-display);
+  color: var(--ss-fg-shine);
+  text-wrap: balance;
+}
+.jss-hero .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-s-2);
+  margin: 0 0 var(--ss-s-1);
+  font: 500 var(--ss-ui-md) / 1.4 var(--ss-font-mono);
+  color: var(--ss-fg);
+  font-variant-numeric: tabular-nums;
+}
+.jss-hero .meta span + span::before {
+  content: '·';
+  margin-inline-end: var(--ss-s-2);
+  color: var(--ss-fg-faint);
+}
+.jss-hero .genres {
+  margin: 0 0 var(--ss-s-3);
+  font: 400 var(--ss-ui-sm) / 1.4 var(--ss-font-mono);
+  color: var(--ss-fg-muted);
+}
+.jss-hero .genres:empty { display: none; }
+.jss-hero .ov {
+  margin: 0 0 var(--ss-s-5);
+  font: 400 var(--ss-size-body) / 1.55 var(--ss-font-body);
+  color: var(--ss-fg-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-inline-size: 60ch;
+}
+.jss-hero .acts { display: flex; flex-wrap: wrap; gap: var(--ss-s-2); }
+.jss-progress {
+  inline-size: 220px;
+  block-size: 3px;
+  margin-block-start: var(--ss-s-3);
+  background: var(--ss-line-strong);
+}
+.jss-progress[hidden] { display: none; }
+.jss-progress i { display: block; block-size: 100%; background: var(--ss-primary); }
+
+/* rows */
+.jss-rows { position: relative; }
+.jss-row { margin-block-end: var(--ss-s-8); }
+.jss-row .head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ss-s-2);
+  padding-inline: var(--jss-safe-x);
+  margin-block-end: var(--ss-s-2);
+}
+.jss-row .head .title {
+  margin: 0;
+  font: 400 var(--ss-ui-lg) / 1.2 var(--ss-font-display);
+  font-size: clamp(16px, 1.4vw, 20px);
+  color: var(--ss-fg);
+}
+.jss-row .head .count {
+  font: 400 var(--ss-ui-sm) var(--ss-font-mono);
+  color: var(--ss-fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+.jss-row .head .grow { flex: 1; }
+.jss-row .head .pager { gap: var(--ss-s-1); align-self: center; }
+
+.jss-row .rail {
+  --w: clamp(124px, 10.5vw, 184px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--w);
+  gap: var(--ss-s-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: var(--ss-s-2) var(--jss-safe-x) var(--ss-s-2);
+  scroll-padding-inline: var(--jss-safe-x);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.jss-row .rail::-webkit-scrollbar { display: none; }
+.jss-row[data-kind='landscape'] .rail { --w: clamp(232px, 21vw, 360px); }
+
+.jss-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ss-s-2);
+  min-inline-size: 0;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  scroll-snap-align: start;
+}
+.jss-tile .art {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--ss-bg-elev);
+  transition: transform var(--ss-dur-fast) var(--ss-ease);
+}
+.jss-row[data-kind='landscape'] .jss-tile .art { aspect-ratio: 16 / 9; }
+.jss-tile .art img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.jss-tile .ph {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  padding: var(--ss-s-2);
+  text-align: center;
+  font: 400 var(--ss-ui-md) var(--ss-font-display);
+  color: var(--ss-fg-muted);
+}
+/* the signature: a square signal-green frame, drawn inside the tile so rows never clip it */
+.jss-tile .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--jss-frame) solid transparent;
+  pointer-events: none;
+  transition: border-color var(--ss-dur-fast) var(--ss-ease);
+}
+.jss-tile:hover .art::after { border-color: var(--ss-line-strong); }
+.jss-tile:focus-visible .art::after,
+[data-jss-mode='tv'] .jss-tile:focus .art::after { border-color: var(--ss-primary); }
+.jss-tile .bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 4px;
+  background: color-mix(in srgb, var(--ss-bg) 72%, transparent);
+}
+.jss-tile .bar i { display: block; block-size: 100%; background: var(--ss-primary); }
+.jss-tile .seen {
+  position: absolute;
+  inset-block-start: var(--ss-s-1);
+  inset-inline-end: var(--ss-s-1);
+  display: flex;
+  padding: 2px;
+  background: var(--ss-bg);
+  color: var(--ss-primary);
+}
+.jss-tile .cap { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.jss-tile .cap .t,
+.jss-tile .cap .m {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jss-tile .cap .t { font: 500 var(--ss-ui-md) / 1.3 var(--ss-font-mono); color: var(--ss-fg); }
+.jss-tile .cap .m {
+  font: 400 var(--ss-ui-sm) / 1.3 var(--ss-font-mono);
+  color: var(--ss-fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+.jss-tile:focus-visible .cap .t { color: var(--ss-fg-shine); }
+
+/* ---------------------------------------------------------------- TV (960×540 CSS px, D-pad)
+   One screen, no page scroll: the hero is the "immersive list" header for whatever tile has
+   focus, and rows slide up underneath it. Safe area 48 px / 27 px. */
+[data-jss-mode='tv'] #jss-shell,
+[data-jss-mode='tv'] #jss-home { --jss-safe-x: 48px; --jss-frame: 3px; }
+[data-jss-mode='tv'] #jss-home {
+  block-size: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-block-end: 0;
+}
+[data-jss-mode='tv'] .jss-hero {
+  position: static;
+  flex: 0 0 auto;
+  min-block-size: 0;
+  block-size: auto;
+  padding: calc(var(--jss-top) + 20px) var(--jss-safe-x) 12px;
+}
+[data-jss-mode='tv'] .jss-hero .art::after {
+  background:
+    linear-gradient(90deg, var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 82%, transparent) 40%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 75%),
+    linear-gradient(0deg, var(--ss-bg) 0%, var(--ss-bg) 36%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 70%);
+}
+[data-jss-mode='tv'] .jss-hero .body { inline-size: 440px; }
+[data-jss-mode='tv'] .jss-hero .logo { max-block-size: 64px; max-inline-size: 280px; }
+[data-jss-mode='tv'] .jss-hero .txt { font-size: 34px; }
+[data-jss-mode='tv'] .jss-hero .title { margin-block-end: 10px; }
+[data-jss-mode='tv'] .jss-hero .meta { font-size: 14px; }
+[data-jss-mode='tv'] .jss-hero .genres { display: none; }
+[data-jss-mode='tv'] .jss-hero .ov { font-size: 13px; -webkit-line-clamp: 2; margin-block-end: 12px; }
+[data-jss-mode='tv'] .jss-hero .ss-btn:focus {
+  outline: var(--jss-frame) solid var(--ss-fg-shine);
+  outline-offset: 2px;
+}
+[data-jss-mode='tv'] .jss-progress { inline-size: 160px; margin-block-start: 8px; }
+[data-jss-mode='tv'] .jss-rows { flex: 1; min-block-size: 0; overflow: hidden; }
+[data-jss-mode='tv'] .jss-row { margin-block-end: 14px; }
+[data-jss-mode='tv'] .jss-row .head { margin-block-end: 2px; }
+[data-jss-mode='tv'] .jss-row .head .title { font-size: 16px; }
+[data-jss-mode='tv'] .jss-row .rail { --w: 100px; gap: 14px; overflow: hidden; padding-block: 6px; }
+[data-jss-mode='tv'] .jss-row[data-kind='landscape'] .rail { --w: 196px; }
+[data-jss-mode='tv'] .jss-tile .cap { display: none; }
+[data-jss-mode='tv'] .jss-tile:focus .art { transform: scale(1.06); }
+[data-jss-mode='tv'] .jss-tile .art { transform-origin: center; }
+
+/* ---------------------------------------------------------------- phone */
+[data-jss-mode='mobile'] .jss-hero {
+  min-block-size: 0;
+  padding-block: calc(var(--jss-top) + 140px) var(--ss-s-6);
+}
+[data-jss-mode='mobile'] .jss-hero .art { block-size: 72%; }
+[data-jss-mode='mobile'] .jss-hero .art::after {
+  background: linear-gradient(0deg, var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 70%);
+}
+[data-jss-mode='mobile'] .jss-hero .body { inline-size: 100%; }
+[data-jss-mode='mobile'] .jss-hero .logo { max-block-size: 80px; max-inline-size: 70%; }
+[data-jss-mode='mobile'] .jss-hero .ov { -webkit-line-clamp: 3; font-size: 14px; }
+[data-jss-mode='mobile'] .jss-hero .acts .ss-btn { flex: 1; justify-content: center; }
+[data-jss-mode='mobile'] .jss-row .rail { --w: 116px; gap: var(--ss-s-3); }
+[data-jss-mode='mobile'] .jss-row[data-kind='landscape'] .rail { --w: 220px; }
+[data-jss-mode='mobile'] .jss-row { margin-block-end: var(--ss-s-6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jss-tile .art,
+  .jss-hero .bd { transition: none; }
+}
+
+/* ---------------------------------------------------------------- library */
+.page:has(> #jss-lib) > :not(#jss-lib) { display: none !important; }
+.page:has(> #jss-lib) { padding-block-start: 0 !important; }
+#jss-lib {
+  --jss-safe-x: clamp(16px, 4.5vw, 64px);
+  padding: calc(var(--ss-shell-top-h) + var(--ss-s-8)) var(--jss-safe-x) var(--ss-s-12);
+  font-family: var(--ss-font-body);
+  color: var(--ss-fg);
+}
+#jss-lib .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.jss-lib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ss-s-4) var(--ss-s-6);
+  margin-block-end: var(--ss-s-6);
+  padding-block-end: var(--ss-s-4);
+  border-block-end: 1px solid var(--ss-line);
+}
+.jss-lib-head .titles { display: flex; align-items: baseline; gap: var(--ss-s-3); }
+.jss-lib-head .title {
+  margin: 0;
+  font: 400 clamp(28px, 3vw, 40px) / 1 var(--ss-font-display);
+  color: var(--ss-fg-shine);
+}
+.jss-lib-head .count {
+  font: 400 var(--ss-ui-md) var(--ss-font-mono);
+  color: var(--ss-fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+.jss-lib-head .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ss-s-3); }
+.jss-lib-head .ss-select .control { min-inline-size: 180px; }
+#jss-lib.busy .jss-grid { opacity: 0.4; transition: opacity var(--ss-dur-fast) var(--ss-ease); }
+.jss-lib-body { display: grid; grid-template-columns: 1fr auto; gap: var(--ss-s-4); align-items: start; }
+.jss-grid {
+  --w: clamp(132px, 10vw, 176px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--w), 1fr));
+  gap: var(--ss-s-6) var(--ss-s-4);
+}
+.jss-grid .ss-empty { grid-column: 1 / -1; }
+.jss-az { display: none !important; }
+[data-jss-mode='desktop'] .jss-az:not([hidden]) { display: flex !important; }
+.jss-az {
+  position: sticky;
+  inset-block-start: calc(var(--ss-shell-top-h) + var(--ss-s-4));
+  flex-direction: column;
+}
+.jss-az[hidden] { display: none !important; }
+.jss-az button {
+  min-inline-size: var(--ss-s-6);
+  min-block-size: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 500 var(--ss-ui-sm) / 1 var(--ss-font-mono);
+  color: var(--ss-fg-faint);
+  cursor: pointer;
+}
+.jss-az button:hover { color: var(--ss-primary); }
+.jss-az button:focus-visible { outline: 2px solid var(--ss-primary); outline-offset: -2px; color: var(--ss-fg); }
+
+[data-jss-mode='tv'] #jss-lib { --jss-safe-x: 48px; padding-block-start: calc(var(--ss-shell-top-h) + 20px); }
+[data-jss-mode='tv'] .jss-grid { --w: 104px; gap: 18px 14px; }
+[data-jss-mode='tv'] .jss-grid .jss-tile .cap { display: none; }
+[data-jss-mode='tv'] .jss-grid .jss-tile:focus .art { transform: scale(1.06); }
+[data-jss-mode='tv'] .jss-lib-head { margin-block-end: 18px; }
+[data-jss-mode='tv'] .jss-lib-head .title { font-size: 28px; }
+[data-jss-mode='tv'] .jss-lib-head .segment:focus,
+[data-jss-mode='tv'] .jss-lib-head select:focus {
+  outline: var(--jss-frame, 3px) solid var(--ss-primary);
+  outline-offset: -3px;
+}
+[data-jss-mode='mobile'] .jss-grid { --w: 100px; gap: var(--ss-s-4) var(--ss-s-3); }
+[data-jss-mode='mobile'] .jss-lib-head .tools { inline-size: 100%; }
+[data-jss-mode='mobile'] .jss-lib-head .tools .ss-segmented { flex: 1; }
+
+/* ---------------------------------------------------------------- title details (Jellyfin's page, re-laid out)
+   Google's "content details" shape: full-bleed backdrop, one left column — logo, meta line,
+   actions with play first — then the rest below. The poster goes; the backdrop is the art. */
+:root { --jss-hero-h: min(78vh, 760px); }
+html[data-jss='on'] .itemDetailPage {
+  --jss-safe-x: clamp(16px, 4.5vw, 64px);
+  position: relative;
+  padding-block-start: 0 !important;
+}
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage { --jss-safe-x: 48px; --jss-hero-h: 74vh; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .detailLogo { block-size: 96px !important; inline-size: 320px !important; inset-block-start: calc(var(--jss-hero-h) * 0.5 - 104px) !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .detailRibbon { padding-block-start: 8px !important; gap: 10px; }
+html[data-jss='on'] .itemDetailPage .itemBackdrop {
+  position: absolute !important;
+  inset: 0 0 auto 0;
+  block-size: var(--jss-hero-h) !important;
+  margin: 0 !important;
+  background-position: center 22% !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html[data-jss='on'] .itemDetailPage .itemBackdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 80%, transparent) 36%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 74%),
+    linear-gradient(0deg, var(--ss-bg) 0%, color-mix(in srgb, var(--ss-bg) 0%, transparent) 46%);
+}
+html[data-jss='on'] .itemDetailPage .detailPageWrapperContainer {
+  position: relative;
+  background: none !important;
+  margin: 0 !important;
+  padding-block-start: calc(var(--jss-hero-h) * 0.5) !important;
+}
+html[data-jss='on'] .itemDetailPage .detailImageContainer { display: none !important; }
+html[data-jss='on'] .itemDetailPage .detailPagePrimaryContainer {
+  display: block !important;
+  padding-inline: var(--jss-safe-x) !important;
+}
+html[data-jss='on'] .itemDetailPage .detailLogo {
+  position: absolute !important;
+  inset-inline-start: var(--jss-safe-x) !important;
+  inset-inline-end: auto !important;
+  inset-block-start: calc(var(--jss-hero-h) * 0.5 - 156px) !important;
+  inline-size: min(440px, 42vw) !important;
+  block-size: 140px !important;
+  margin: 0 !important;
+  background-position: left bottom !important;
+  background-size: contain !important;
+  z-index: 1;
+}
+html[data-jss='on'] .itemDetailPage .detailRibbon {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: var(--ss-s-4);
+  position: static !important;
+  margin: 0 !important;
+  padding: var(--ss-s-4) 0 0 !important;
+  block-size: auto !important;
+  min-block-size: 0 !important;
+}
+html[data-jss='on'] .itemDetailPage .infoWrapper { inline-size: auto !important; padding: 0 !important; }
+html[data-jss='on'] .itemDetailPage .nameContainer { text-align: start !important; }
+html[data-jss='on'] .itemDetailPage .mainDetailButtons {
+  justify-content: flex-start !important;
+  margin: 0 !important;
+  flex-wrap: wrap;
+}
+/* with a logo on screen the text title is for screen readers only */
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage:has(.detailLogo[style*='url']) .nameContainer .itemName:not(.originalTitle):not(.parentName) {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* play is the one labelled action; the rest stay icon squares */
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnPlay:not(.hide),
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnResume:not(.hide) {
+  display: inline-flex !important;
+  align-items: center;
+  padding-inline-end: var(--ss-s-4) !important;
+}
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnPlay::after,
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnResume::after {
+  content: attr(title);
+  font: 500 var(--ss-ui-md) / 1 var(--ss-font-mono);
+  text-transform: lowercase;
+}
+html[data-jss='on'] .itemDetailPage .detailPagePrimaryContent { padding: 0 !important; }
+html[data-jss='on'] .itemDetailPage .detailSection {
+  margin: var(--ss-s-6) 0 0 !important;
+  padding: 0 !important;
+  max-inline-size: 760px;
+}
+html[data-jss='on'] .itemDetailPage .padded-left { padding-left: var(--jss-safe-x) !important; }
+html[data-jss='on'] .itemDetailPage .padded-right { padding-right: var(--jss-safe-x) !important; }
+html[data-jss-mode='mobile'][data-jss='on'] .itemDetailPage { --jss-hero-h: 62vh; }
+html[data-jss-mode='mobile'][data-jss='on'] .itemDetailPage .detailLogo { inline-size: 70vw !important; block-size: 96px !important; inset-block-start: calc(var(--jss-hero-h) * 0.5 - 104px) !important; }
+html[data-jss='on'] .itemDetailPage .detailRibbon.padded-left,
+html[data-jss='on'] .itemDetailPage .detailRibbon.padded-right { padding-inline: 0 !important; }
+html[data-jss='on'] .itemDetailPage .itemBackdrop,
+html[data-jss='on'] .itemDetailPage .detailLogo { display: block !important; }
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .detailButton { align-self: stretch; }
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnPlay,
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnResume { flex-direction: row !important; gap: var(--ss-s-1); }
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnPlay .detailButton-content,
+html[data-jss='on'] .itemDetailPage .mainDetailButtons .btnResume .detailButton-content { display: flex; align-items: center; }
+
+/* ---------------------------------------------------------------- other Jellyfin pages under our top bar */
+/* the MUI desktop layout offsets pages by its own app bar, which we hide — offset by ours */
+html[data-jss='on'] main.MuiBox-root .mainAnimatedPage:not(.itemDetailPage):not(:has(> #jss-lib)) {
+  padding-block-start: calc(var(--ss-shell-top-h) + var(--ss-s-4)) !important;
+}
+html:is([data-jss='on']) .searchSuggestions,
+html:is([data-jss='on']) .searchSuggestions .sectionTitle { text-align: start !important; }
+html:is([data-jss='on']) .searchSuggestions { padding-inline: clamp(16px, 4.5vw, 64px) !important; }
+#jss-account { display: flex; flex-wrap: wrap; gap: var(--ss-s-2); margin-block: var(--ss-s-8) var(--ss-s-4); }
+html[data-jss='on'] .searchFieldsInner { justify-content: flex-start !important; max-inline-size: 760px; }
+html[data-jss='on'] .searchFields { padding-inline: clamp(16px, 4.5vw, 64px) !important; }
+
+html:has(.page:not(.hide) > #jss-lib) .skinHeader { display: none !important; }
+/* TV: Jellyfin scrolls the focused Play button into view, which would push an absolutely
+   placed logo under the top bar — so the title stays in the flow as text there */
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .detailLogo { display: none !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .nameContainer .itemName:not(.originalTitle) {
+  position: static !important;
+  inline-size: auto !important;
+  block-size: auto !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  font: 400 34px / 1.05 var(--ss-font-display) !important;
+  color: var(--ss-fg-shine);
+}
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .overview { font-size: 15px !important; max-inline-size: 64ch; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .itemMiscInfo { font-size: 14px !important; }
+html[data-jss='on'] .itemDetailPage .nameContainer { block-size: auto !important; min-block-size: 0 !important; display: block !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .nameContainer .itemName:not(.originalTitle) { margin: 0 0 6px !important; }
+
+/* details text read at the size of the art around it, not at chrome size */
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage {
+  --jss-read: clamp(15px, 0.5vw + 9px, 19px);
+}
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .itemMiscInfo,
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .originalTitle { font-size: calc(var(--jss-read) * 1.05) !important; }
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .overview,
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .itemOverview {
+  font-size: var(--jss-read) !important;
+  line-height: 1.65 !important;
+}
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .tagline { font-size: calc(var(--jss-read) * 1.25) !important; }
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage :is(.itemTags, .itemExternalLinks, .itemDetailsGroup, .trackSelections) { font-size: calc(var(--jss-read) * 0.9) !important; }
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .mainDetailButtons .btnPlay::after,
+html[data-jss='on']:not([data-jss-mode='tv']) .itemDetailPage .mainDetailButtons .btnResume::after { font-size: calc(var(--jss-read) * 0.95); }
+/* one backdrop only: Jellyfin's global page backdrop showed through under ours as a seam */
+html[data-jss='on']:has(.itemDetailPage:not(.hide)) .backdropContainer { display: none !important; }
+html[data-jss='on']:has(.itemDetailPage:not(.hide)) .backgroundContainer { background: var(--ss-bg) !important; }
+
+/* desktop/laptop details: the art is a band that ends under the actions; everything after it sits
+   on the plain page, so the text can use the page width instead of squeezing beside the art.
+   Two columns — story on the left (3fr), facts on the right (2fr) — collapsing below 1100px. */
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage { --jss-art-h: clamp(480px, 70vh, 780px); }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .itemBackdrop { block-size: var(--jss-art-h) !important; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailPageWrapperContainer { padding-block-start: calc(var(--jss-art-h) - 220px) !important; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailLogo { inset-block-start: calc(var(--jss-art-h) - 220px - 156px) !important; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection {
+  display: grid !important;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+  max-inline-size: none !important;
+  margin-block-start: var(--ss-s-10) !important;
+}
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection > * { min-inline-size: 0; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection > .detailSectionContent { grid-column: 1; grid-row: 1 / span 4; margin: 0 !important; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection > :not(.detailSectionContent) { grid-column: 2; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection .overview { max-inline-size: none !important; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection .tagline { margin-block-start: 0 !important; }
+html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .trackSelections .selectContainer { max-inline-size: none !important; }
+@media (max-width: 1100px) {
+  html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection { display: block !important; }
+}

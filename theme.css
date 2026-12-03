@@ -1,0 +1,1342 @@
+/* ==========================================================================
+   jellyssoca — a dssoca theme for Jellyfin
+   Signal green on near-black, square corners, Electrolize + JetBrains Mono.
+   Paste into Dashboard → General → Custom CSS (or apply.sh writes branding.xml).
+   The posters carry the colour; the chrome stays quiet. Green marks only
+   focus, selection, progress and the one primary action.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Electrolize&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* --------------------------------------------------------------------------
+   1. Tokens (dssoca dark, md) and the Jellyfin palette mapped onto them
+   -------------------------------------------------------------------------- */
+/* Tokens come from dssoca's own tokens.css (loaded first by the shell). Only the few
+   things dssoca has no token for are defined here, under --jss-*. */
+:root {
+  --jss-bg-sunk: color-mix(in oklab, var(--ss-bg) 70%, black);
+  --jss-scrim: color-mix(in srgb, var(--jss-bg-sunk) 72%, transparent);
+  --jss-frame: 3px; /* focus frame width — the signature */
+
+  /* Jellyfin / MUI palette */
+  --jf-palette-primary-main: var(--ss-accent);
+  --jf-palette-primary-light: var(--ss-primary-hover);
+  --jf-palette-primary-dark: #4fc95b;
+  --jf-palette-primary-contrastText: var(--ss-fg-on-primary);
+  --jf-palette-primary-mainChannel: 102 239 115;
+  --jf-palette-secondary-main: var(--ss-accent);
+  --jf-palette-secondary-light: var(--ss-primary-hover);
+  --jf-palette-secondary-dark: #4fc95b;
+  --jf-palette-secondary-contrastText: var(--ss-fg-on-primary);
+  --jf-palette-secondary-mainChannel: 102 239 115;
+  --jf-palette-background-default: var(--ss-bg);
+  --jf-palette-background-paper: var(--ss-bg-elev);
+  --jf-palette-background-paperChannel: 30 30 30;
+  --jf-palette-text-primary: var(--ss-fg);
+  --jf-palette-text-secondary: var(--ss-fg-muted);
+  --jf-palette-text-disabled: var(--ss-fg-faint);
+  --jf-palette-text-icon: var(--ss-fg-muted);
+  --jf-palette-divider: var(--ss-line);
+  --jf-palette-action-active: var(--ss-fg);
+  --jf-palette-action-hover: var(--ss-hover);
+  --jf-palette-action-selected: var(--ss-primary-soft);
+  --jf-palette-action-focus: var(--ss-hover);
+  --jf-palette-AppBar-defaultBg: var(--ss-bg);
+  --jf-palette-AppBar-darkBg: var(--ss-bg);
+  --jf-palette-AppBar-transparentBg: var(--jss-scrim);
+  --jf-palette-SnackbarContent-bg: var(--ss-bg-elev-hover);
+  --jf-palette-SnackbarContent-color: var(--ss-fg);
+  --jf-palette-FilledInput-bg: var(--ss-bg-elev);
+  --jf-palette-FilledInput-hoverBg: var(--ss-bg-elev-hover);
+  --jf-palette-FilledInput-borderColor: var(--ss-line-strong);
+  --jf-palette-Button-inheritContainedBg: var(--ss-bg-elev-hover);
+  --jf-palette-Button-inheritContainedHoverBg: #323232;
+  --jf-palette-starIcon-main: var(--ss-fg-muted);
+  --jf-palette-error-main: var(--ss-red);
+  --jf-palette-error-light: #ffa28d;
+  --jf-palette-error-contrastText: var(--ss-fg-on-primary);
+  --jf-palette-success-main: var(--ss-accent);
+  --jf-palette-warning-main: var(--ss-yellow);
+  --jf-palette-info-main: #46b4d6;
+  --jf-palette-Alert-infoFilledBg: var(--ss-bg-elev-hover);
+  --jf-palette-Alert-infoFilledColor: var(--ss-fg);
+  --jf-shape-borderRadius: 0px;
+  --jf-card-borderRadius: 0;
+  --jf-font-h1: 400 1.8rem/1.2 var(--ss-font-display);
+  --jf-font-h2: 400 1.5rem/1.25 var(--ss-font-display);
+  --jf-font-h3: 400 1.17rem/1.3 var(--ss-font-display);
+  --jf-font-h4: 400 2.125rem/1.2 var(--ss-font-display);
+  --jf-font-h5: 400 1.5rem/1.3 var(--ss-font-display);
+  --jf-font-h6: 400 1.25rem/1.4 var(--ss-font-display);
+  --jf-font-subtitle1: 400 1rem/1.6 var(--ss-font-mono);
+  --jf-font-subtitle2: 500 0.875rem/1.5 var(--ss-font-mono);
+  --jf-font-body1: 400 1rem/1.5 var(--ss-font-mono);
+  --jf-font-body2: 400 0.875rem/1.45 var(--ss-font-mono);
+  --jf-font-button: 500 0.875rem/1.6 var(--ss-font-mono);
+  --jf-font-caption: 400 0.75rem/1.6 var(--ss-font-mono);
+  --jf-font-overline: 500 0.75rem/2.4 var(--ss-font-mono);
+}
+
+/* --------------------------------------------------------------------------
+   2. Base: type, background, selection, scrollbars
+   -------------------------------------------------------------------------- */
+html,
+body,
+.backgroundContainer:not(.backgroundContainer-transparent),
+.ui-corner-all,
+.ui-shadow,
+.wizardStartForm {
+  background-color: var(--ss-bg);
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+.emby-button,
+.emby-input,
+.emby-select,
+.emby-textarea,
+.MuiTypography-root,
+.MuiButtonBase-root,
+.MuiInputBase-root,
+.MuiTableCell-root,
+.MuiListItemText-primary,
+.MuiListItemText-secondary {
+  font-family: var(--ss-font-mono) !important;
+}
+
+html {
+  color: var(--ss-fg-muted);
+  font-feature-settings: 'zero' 0, 'calt' 0;
+}
+
+h1,
+h2,
+h3,
+.sectionTitle,
+.itemName,
+.pageTitle,
+.headerTabs .emby-tab-button,
+.MuiTypography-h1,
+.MuiTypography-h2,
+.MuiTypography-h3,
+.MuiTypography-h4,
+.MuiTypography-h5,
+.MuiTypography-h6 {
+  font-family: var(--ss-font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em;
+}
+
+::selection {
+  background: var(--ss-accent);
+  color: var(--ss-fg-on-primary);
+}
+
+* {
+  scrollbar-color: var(--ss-line-strong) transparent;
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ss-line-strong);
+}
+
+/* house rule: zero radius, everywhere */
+.card,
+.cardBox,
+.cardScalable,
+.cardImageContainer,
+.cardOverlayContainer,
+.blurhash-canvas,
+.emby-button,
+.raised,
+.fab,
+.button-submit,
+.emby-input,
+.emby-select,
+.emby-textarea,
+.emby-checkbox,
+.checkboxOutline,
+.listItem,
+.listItem:focus,
+.paperList,
+.dialog,
+.formDialog,
+.actionSheet,
+.toast,
+.MuiPaper-root,
+.MuiButtonBase-root,
+.MuiButton-root,
+.MuiIconButton-root,
+.MuiOutlinedInput-root,
+.MuiFilledInput-root,
+.MuiOutlinedInput-notchedOutline,
+.MuiChip-root,
+.MuiAvatar-root,
+.MuiAlert-root,
+.MuiToggleButton-root,
+.MuiLinearProgress-root,
+.MuiLinearProgress-bar,
+.itemProgressBar,
+.itemProgressBarForeground,
+.countIndicator,
+.playedIndicator,
+.indicator,
+.mediaInfoOfficialRating,
+.mediaInfoCriticRating,
+.itemDetailImage,
+.detailImageContainer .card,
+.alphaPickerButton,
+.userProfileImage,
+.headerUserButtonRound,
+.emby-scrollbuttons-button,
+.paper-icon-button-light,
+.sliderMarker,
+.emby-slider,
+img {
+  border-radius: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Header — the passoca mark, quiet nav, green underline on the active page
+   -------------------------------------------------------------------------- */
+.MuiAppBar-root,
+.skinHeader,
+.skinHeader-withBackground {
+  background-color: var(--ss-bg) !important;
+  background-image: none !important;
+  color: var(--ss-fg-muted) !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--ss-line);
+}
+.MuiAppBar-root.MuiAppBar-colorTransparent,
+.skinHeader.semiTransparent {
+  background-color: transparent !important;
+  border-bottom-color: transparent;
+  background-image: linear-gradient(var(--jss-scrim), transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.layout-tv .skinHeader {
+  border-bottom: 0;
+  background: transparent !important;
+}
+
+/* the logo: Jellyfin's gradient mark → the passoca triangle */
+.MuiAppBar-root .MuiButton-startIcon img,
+img[src*='icon-transparent'],
+img[src*='banner-light'],
+.pageTitleWithDefaultLogo,
+.layout-tv .pageTitleWithDefaultLogo {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 103 89'%3E%3Cpath fill='%2366ef73' fill-rule='evenodd' d='M51.5 0L0 89H103L51.5 0ZM23.8643 80.151H87.6468L71.6884 52.5724L23.8643 80.151ZM65.5911 42.0354L60.7383 33.649L46.1956 42.0354H65.5911ZM56.14 25.7024L51.5 17.6837L42.2125 33.7339L56.14 25.7024ZM32.0977 51.2138L20.2949 71.6111L55.6656 51.2138H32.0977Z'/%3E%3C/svg%3E");
+  background-image: none !important;
+  object-fit: contain;
+}
+.MuiAppBar-root .MuiButton-startIcon img {
+  width: 1.45em !important;
+  height: 1.25em !important;
+}
+.pageTitleWithDefaultLogo {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 103 89'%3E%3Cpath fill='%2366ef73' fill-rule='evenodd' d='M51.5 0L0 89H103L51.5 0ZM23.8643 80.151H87.6468L71.6884 52.5724L23.8643 80.151ZM65.5911 42.0354L60.7383 33.649L46.1956 42.0354H65.5911ZM56.14 25.7024L51.5 17.6837L42.2125 33.7339L56.14 25.7024ZM32.0977 51.2138L20.2949 71.6111L55.6656 51.2138H32.0977Z'/%3E%3C/svg%3E") left center / contain no-repeat !important;
+  width: 1.6em !important;
+}
+.MuiAppBar-root .MuiStack-root > a:first-child {
+  font-family: var(--ss-font-display) !important;
+  font-size: 1.15rem !important;
+  letter-spacing: 0.04em;
+  color: var(--ss-fg-shine) !important;
+  text-transform: none;
+}
+
+/* nav links */
+.MuiAppBar-root .MuiStack-root > a:not(:first-child),
+.headerTabs .emby-tab-button {
+  color: var(--ss-fg-muted) !important;
+  text-transform: none !important;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--ss-dur-fast) var(--ss-ease), box-shadow var(--ss-dur-fast) var(--ss-ease), background-color var(--ss-dur-fast) var(--ss-ease);
+}
+.MuiAppBar-root .MuiStack-root > a:not(:first-child):hover,
+.headerTabs .emby-tab-button:hover {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-hover) !important;
+}
+.MuiAppBar-root .MuiStack-root > a.MuiButton-textPrimary,
+.MuiAppBar-root .MuiStack-root > a[aria-current='page'],
+.headerTabs .emby-tab-button-active,
+.emby-tab-button-active {
+  color: var(--ss-fg-shine) !important;
+  box-shadow: inset 0 -2px 0 var(--ss-accent);
+}
+.MuiAppBar-root .MuiIconButton-root,
+.skinHeader .headerButton {
+  color: var(--ss-fg-muted) !important;
+}
+.MuiAppBar-root .MuiIconButton-root:hover,
+.skinHeader .headerButton:hover {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-hover) !important;
+}
+
+/* the avatar: square, quiet, no blue disc */
+.MuiAppBar-root .MuiAvatar-root,
+.headerUserButtonRound {
+  background-color: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg-muted) !important;
+  border: 1px solid var(--ss-line);
+}
+
+.currentTimeText {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-fg-muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. Side drawer — dssoca sidebar: left accent bar on the active row
+   -------------------------------------------------------------------------- */
+.mainDrawer,
+.MuiDrawer-paper {
+  background-color: var(--ss-bg) !important;
+  border-right: 1px solid var(--ss-line);
+  box-shadow: none !important;
+}
+.navMenuOption,
+.MuiDrawer-paper .MuiListItemButton-root {
+  color: var(--ss-fg-muted) !important;
+  border-left: 2px solid transparent;
+  transition: color var(--ss-dur-fast) var(--ss-ease), background-color var(--ss-dur-fast) var(--ss-ease);
+}
+.navMenuOption:hover,
+.MuiDrawer-paper .MuiListItemButton-root:hover {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-hover) !important;
+}
+.navMenuOption-selected,
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-primary-soft) !important;
+  border-left-color: var(--ss-accent);
+}
+.navMenuOption-selected .navMenuOptionIcon,
+.MuiDrawer-paper .Mui-selected .MuiListItemIcon-root {
+  color: var(--ss-accent) !important;
+}
+.navMenuOptionIcon,
+.MuiDrawer-paper .MuiListItemIcon-root {
+  color: inherit !important;
+  font-size: 1.25em !important;
+}
+.sidebarHeader,
+.MuiListSubheader-root {
+  font-family: var(--ss-font-mono) !important;
+  font-size: 0.8em !important;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ss-fg-faint) !important;
+  background: transparent !important;
+  padding-top: 1.5em !important;
+}
+.MuiDivider-root,
+.sidebarDivider {
+  border-color: var(--ss-line) !important;
+  background-color: var(--ss-line) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Sections and rows
+   -------------------------------------------------------------------------- */
+.sectionTitle,
+.sectionTitle-cards {
+  color: var(--ss-fg-shine);
+  font-size: 1.35em;
+  margin-bottom: 0.25em;
+}
+.sectionTitleContainer a,
+.sectionTitleTextButton {
+  color: var(--ss-fg-shine) !important;
+}
+.sectionTitleTextButton .material-icons,
+.sectionTitleTextButton svg {
+  color: var(--ss-fg-faint);
+  transition: color var(--ss-dur-fast) var(--ss-ease), transform var(--ss-dur-fast) var(--ss-ease);
+}
+.sectionTitleTextButton:hover .material-icons,
+.sectionTitleTextButton:focus .material-icons {
+  color: var(--ss-accent);
+  transform: translateX(2px);
+}
+.verticalSection {
+  margin-bottom: 1.5em;
+}
+
+/* scroll arrows next to rows */
+.emby-scrollbuttons-button {
+  color: var(--ss-fg-muted) !important;
+  background: transparent !important;
+}
+.emby-scrollbuttons-button:hover:not(:disabled) {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-hover) !important;
+}
+.emby-scrollbuttons-button:disabled {
+  color: var(--ss-line-strong) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Cards — posters are the moment; the frame is the signature
+   -------------------------------------------------------------------------- */
+.cardScalable,
+.card.show-focus:not(.show-animation) .cardBox:not(.visualCardBox) .cardScalable {
+  border-radius: 0 !important;
+}
+.cardImageContainer {
+  background-color: var(--ss-bg-elev);
+}
+.cardContent,
+.cardImageContainer.coveredImage {
+  box-shadow: inset 0 0 0 1px var(--ss-line);
+}
+
+/* focus frame: square, signal green, drawn just inside the image edge. Rows clip anything
+   outside their content box (the TV app cut off the left side of an outer frame), so the
+   frame lives on an overlay inside the card and can never be clipped or shift the layout. */
+.card .cardScalable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--jss-frame) solid transparent;
+  pointer-events: none;
+  z-index: 3;
+  transition: border-color var(--ss-dur-fast) var(--ss-ease);
+}
+.card:focus .cardScalable::after,
+.card:focus-visible .cardScalable::after {
+  border-color: var(--ss-accent);
+}
+.card:focus .cardBox,
+.card:focus .cardScalable,
+.card:focus .cardBox.visualCardBox {
+  outline: none !important;
+  border-color: transparent !important;
+}
+.card:focus .cardText-first,
+.card:focus-visible .cardText-first {
+  color: var(--ss-fg-shine) !important;
+}
+
+/* desktop hover: a quiet scrim and square controls instead of glossy discs */
+.cardOverlayContainer {
+  background: linear-gradient(to top, var(--jss-scrim), rgba(11, 10, 11, 0.15) 55%) !important;
+}
+.cardOverlayFab-primary {
+  background-color: var(--ss-accent) !important;
+  color: var(--ss-fg-on-primary) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: background-color var(--ss-dur-fast) var(--ss-ease), transform var(--ss-dur-fast) var(--ss-ease);
+}
+.cardOverlayFab-primary:hover {
+  background-color: var(--ss-primary-hover) !important;
+}
+.cardOverlayFab-primary:active {
+  transform: scale(0.96);
+}
+.cardOverlayButton {
+  color: var(--ss-fg) !important;
+  border-radius: 0 !important;
+}
+/* phones: the small play button on posters becomes a square chip */
+.cardOverlayButtonIcon {
+  border-radius: 0 !important;
+  background-color: rgba(11, 10, 11, 0.78) !important;
+}
+.cardOverlayButton-br .cardOverlayButtonIcon {
+  color: var(--ss-accent) !important;
+}
+.cardOverlayButton:hover {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-hover) !important;
+}
+.cardOverlayButtonIcon .favorite[data-isfavorite='true'],
+.cardOverlayButton[data-isfavorite='true'] .cardOverlayButtonIcon {
+  color: var(--ss-red) !important;
+}
+
+/* text under posters: title, then the year as a mono readout */
+.cardText {
+  font-size: 0.9em;
+  color: var(--ss-fg);
+}
+.cardText-first,
+.cardText-first a {
+  color: var(--ss-fg) !important;
+}
+.cardText-secondary,
+.cardText-secondary a {
+  color: var(--ss-fg-faint) !important;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+.textActionButton:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--ss-accent);
+  text-underline-offset: 3px;
+}
+
+/* indicators */
+.playedIndicator,
+.countIndicator {
+  background: var(--ss-accent) !important;
+  color: var(--ss-fg-on-primary) !important;
+  box-shadow: none !important;
+  font-family: var(--ss-font-mono);
+  font-weight: 600;
+  min-width: 1.6em;
+  height: 1.6em;
+}
+.itemProgressBar {
+  background: rgba(11, 10, 11, 0.7) !important;
+  height: 0.25em !important;
+}
+.itemProgressBarForeground {
+  background-color: var(--ss-accent) !important;
+}
+.cardIndicators .indicator,
+.mediaSourceIndicator {
+  border-radius: 0 !important;
+  background: var(--ss-bg) !important;
+  color: var(--ss-fg) !important;
+  font-family: var(--ss-font-mono);
+}
+
+/* library tiles: one quiet tile per library. Jellyfin's generated collage bakes the
+   name into the image in its own font, so it is hidden and the glyph shows instead */
+.card[data-type='CollectionFolder'] .cardImageContainer {
+  background-image: none !important;
+  background-color: var(--ss-bg-elev) !important;
+}
+.card[data-type='CollectionFolder'] .blurhash-canvas {
+  display: none !important;
+}
+.card[data-type='CollectionFolder'] .cardImageContainer::after {
+  content: 'video_library';
+  font-family: 'Material Icons';
+  font-size: 3.5em;
+  line-height: 1;
+  color: var(--ss-fg-faint);
+  margin: auto;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  transition: color var(--ss-dur-fast) var(--ss-ease);
+}
+.card[data-collectiontype='movies'] .cardImageContainer::after {
+  content: 'movie';
+}
+.card[data-collectiontype='tvshows'] .cardImageContainer::after {
+  content: 'tv';
+}
+.card[data-type='CollectionFolder'][data-path$='/Animes'] .cardImageContainer::after {
+  content: 'animation';
+}
+.card[data-type='CollectionFolder']:hover .cardImageContainer::after,
+.card[data-type='CollectionFolder']:focus .cardImageContainer::after {
+  color: var(--ss-accent);
+}
+.card[data-type='CollectionFolder'] .cardImageIcon {
+  display: none !important;
+}
+.card[data-type='CollectionFolder'] .cardText {
+  font-family: var(--ss-font-display);
+  font-size: 1em;
+}
+
+/* library tiles without art: a surface and a faint glyph, not a blue block */
+.defaultCardBackground,
+.defaultCardBackground1,
+.defaultCardBackground2,
+.defaultCardBackground3,
+.defaultCardBackground4,
+.defaultCardBackground5 {
+  background-color: var(--ss-bg-elev) !important;
+}
+.cardImageIcon {
+  color: var(--ss-fg-faint) !important;
+}
+.card:focus .cardImageIcon,
+.card:hover .cardImageIcon {
+  color: var(--ss-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Item details
+   -------------------------------------------------------------------------- */
+.detailRibbon,
+.layout-desktop .detailRibbon,
+.layout-tv .detailRibbon {
+  background: transparent !important;
+}
+.detailPageWrapperContainer {
+  background: linear-gradient(to bottom, rgba(16, 15, 16, 0), var(--ss-bg) 9em) !important;
+}
+.itemBackdrop {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.itemName,
+.itemName.infoText {
+  color: var(--ss-fg-shine);
+  font-size: 1.9em;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+.parentName,
+.itemName.originalTitle {
+  font-family: var(--ss-font-mono) !important;
+  color: var(--ss-fg-muted);
+}
+
+/* the readout line: 2025 · 2h 6m · PT-M/6 · 7.9 · ends 23:22 */
+.itemMiscInfo,
+.mediaInfoItem {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-fg-muted);
+}
+.mediaInfoItem {
+  margin-right: 1.1em !important;
+}
+.mediaInfoOfficialRating,
+.mediaInfoText {
+  border: 1px solid var(--ss-line-strong) !important;
+  color: var(--ss-fg) !important;
+  background: transparent !important;
+  padding: 0.05em 0.5em !important;
+}
+.starIcon {
+  color: var(--ss-fg-faint) !important;
+  font-size: 1.1em !important;
+}
+.endsAt {
+  color: var(--ss-fg-faint);
+}
+
+/* action buttons: play is the one green thing, the rest are square ghosts */
+.mainDetailButtons {
+  gap: 0.5em;
+}
+.detailButton {
+  border-radius: 0 !important;
+  border: 1px solid var(--ss-line-strong) !important;
+  background: transparent !important;
+  color: var(--ss-fg) !important;
+  margin: 0 !important;
+  transition: background-color var(--ss-dur-fast) var(--ss-ease), border-color var(--ss-dur-fast) var(--ss-ease), color var(--ss-dur-fast) var(--ss-ease);
+}
+.detailButton:hover {
+  background: var(--ss-hover) !important;
+  border-color: var(--ss-fg-faint) !important;
+  color: var(--ss-fg-shine) !important;
+}
+.detailButton.btnPlay,
+.detailButton.btnResume {
+  background: var(--ss-accent) !important;
+  border-color: var(--ss-accent) !important;
+  color: var(--ss-fg-on-primary) !important;
+}
+.detailButton.btnPlay:hover,
+.detailButton.btnResume:hover {
+  background: var(--ss-primary-hover) !important;
+  border-color: var(--ss-primary-hover) !important;
+}
+.detailButton:active {
+  transform: scale(0.97);
+}
+.detailButton-content {
+  padding: 0.45em !important;
+}
+.detailButton-icon {
+  font-size: 1.4em !important;
+}
+.detailButton .favorite[data-isfavorite='true'],
+.detailButton[data-isfavorite='true'] .detailButton-icon {
+  color: var(--ss-red) !important;
+}
+.detailButton[data-played='true'] .detailButton-icon,
+.playstatebutton-icon-played {
+  color: var(--ss-accent) !important;
+}
+
+.overview-container,
+.overview,
+.itemOverview {
+  color: var(--ss-fg);
+  line-height: 1.7;
+  max-width: 72ch;
+}
+.tagline {
+  font-family: var(--ss-font-display);
+  color: var(--ss-fg-shine);
+}
+.itemGenres,
+.itemTags,
+.itemExternalLinks,
+.detailsGroupItem .label {
+  color: var(--ss-fg-faint);
+}
+.detailsGroupItem .content a,
+.itemTags a,
+.itemExternalLinks a,
+.button-link {
+  color: var(--ss-fg) !important;
+  font-weight: 400 !important;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--ss-dur-fast) var(--ss-ease), color var(--ss-dur-fast) var(--ss-ease);
+}
+.detailsGroupItem .content a:hover,
+.itemTags a:hover,
+.itemExternalLinks a:hover,
+.button-link:hover {
+  color: var(--ss-fg-shine) !important;
+  text-decoration-color: var(--ss-accent);
+}
+.detailImageContainer .card {
+  box-shadow: none !important;
+}
+
+/* season / episode lists */
+.listItem {
+  border-bottom: 1px solid var(--ss-line);
+}
+.listItem:hover {
+  background-color: var(--ss-hover) !important;
+}
+.listItem:focus,
+.listItem.show-focus:focus {
+  background-color: var(--ss-primary-soft) !important;
+  box-shadow: inset 3px 0 0 var(--ss-accent);
+}
+.listItemBodyText,
+.listItem .secondary {
+  color: var(--ss-fg-faint) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Controls — buttons, inputs, selects, checkboxes
+   -------------------------------------------------------------------------- */
+.emby-button,
+.raised,
+.button-submit,
+.button-flat {
+  text-transform: none !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  transition: background-color var(--ss-dur-fast) var(--ss-ease), color var(--ss-dur-fast) var(--ss-ease), border-color var(--ss-dur-fast) var(--ss-ease);
+}
+.raised,
+.fab,
+a[data-role='button'] {
+  background: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg) !important;
+  box-shadow: none !important;
+}
+.raised:hover {
+  background: #323232 !important;
+}
+.button-submit,
+.raised.button-submit,
+.MuiButton-containedPrimary {
+  background: var(--ss-accent) !important;
+  color: var(--ss-fg-on-primary) !important;
+  box-shadow: none !important;
+}
+.button-submit:hover,
+.MuiButton-containedPrimary:hover {
+  background: var(--ss-primary-hover) !important;
+}
+.button-delete,
+.MuiButton-containedError {
+  background: transparent !important;
+  border: 1px solid var(--ss-red) !important;
+  color: var(--ss-red) !important;
+  box-shadow: none !important;
+}
+.button-delete:hover,
+.MuiButton-containedError:hover {
+  background: rgba(225, 138, 119, 0.12) !important;
+}
+.MuiListItemAvatar-root .MuiAvatar-root {
+  background-color: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg-muted) !important;
+  border: 1px solid var(--ss-line);
+}
+.MuiDrawer-paper .MuiListItemText-secondary {
+  color: var(--ss-fg-faint) !important;
+  font-variant-numeric: tabular-nums;
+}
+.MuiButton-outlined,
+.MuiButton-outlinedPrimary {
+  border-color: var(--ss-line-strong) !important;
+  color: var(--ss-fg) !important;
+}
+.MuiButton-root {
+  text-transform: none !important;
+}
+
+/* focus for keyboard and remote: fill, never a jump in size */
+.emby-button.show-focus:focus,
+.paper-icon-button-light.show-focus:focus {
+  transform: none !important;
+}
+/* remote and keyboard focus = the same square frame the posters get */
+.emby-button.show-focus:focus,
+.fab:focus-visible,
+.raised:focus-visible,
+.button-submit:focus-visible,
+.detailButton:focus-visible,
+.detailButton.show-focus:focus {
+  outline: var(--jss-frame) solid var(--ss-accent) !important;
+  outline-offset: 3px;
+}
+.emby-button.show-focus:focus:not(.button-submit):not(.btnPlay):not(.btnResume),
+.detailButton.show-focus:focus:not(.btnPlay):not(.btnResume) {
+  background: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg-shine) !important;
+}
+.paper-icon-button-light.show-focus:focus,
+.paper-icon-button-light:focus-visible,
+.headerButton:focus-visible,
+.MuiIconButton-root:focus-visible {
+  outline: 2px solid var(--ss-accent) !important;
+  outline-offset: 2px;
+  background: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg-shine) !important;
+}
+.MuiButtonBase-root.Mui-focusVisible,
+.MuiButton-root:focus-visible {
+  outline: 2px solid var(--ss-accent) !important;
+  outline-offset: 2px;
+}
+.emby-tab-button.show-focus:focus,
+.emby-tab-button:focus-visible {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-bg-elev-hover) !important;
+  outline: 2px solid var(--ss-accent) !important;
+  outline-offset: -2px;
+}
+
+.emby-input,
+.emby-textarea,
+.emby-select-withcolor,
+.MuiFilledInput-root,
+.MuiOutlinedInput-root {
+  background: var(--ss-bg-elev) !important;
+  border: 1px solid var(--ss-line-strong) !important;
+  color: var(--ss-fg) !important;
+}
+.emby-input:focus,
+.emby-textarea:focus,
+.emby-select-withcolor:focus,
+.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--ss-accent) !important;
+}
+.MuiFilledInput-root::before,
+.MuiFilledInput-root::after {
+  border-bottom-color: transparent !important;
+}
+.MuiOutlinedInput-notchedOutline {
+  border-color: transparent !important;
+}
+.emby-select-tv-withcolor:focus {
+  background: var(--ss-accent) !important;
+  color: var(--ss-fg-on-primary) !important;
+}
+.inputLabel,
+.selectLabel,
+.textareaLabel,
+.fieldDescription {
+  color: var(--ss-fg-muted) !important;
+}
+.inputLabelFocused,
+.selectLabelFocused,
+.textareaLabelFocused {
+  color: var(--ss-accent) !important;
+}
+.selectArrow {
+  color: var(--ss-fg-faint);
+}
+
+.checkboxOutline {
+  border-color: var(--ss-line-strong) !important;
+}
+.emby-checkbox:checked + span + .checkboxOutline {
+  background-color: var(--ss-accent) !important;
+  border-color: var(--ss-accent) !important;
+}
+.emby-checkbox:checked + span + .checkboxOutline > .checkboxIcon-checked {
+  color: var(--ss-fg-on-primary) !important;
+}
+.emby-checkbox:focus + span + .checkboxOutline {
+  border-color: var(--ss-accent) !important;
+}
+.MuiCheckbox-root.Mui-checked,
+.MuiRadio-root.Mui-checked,
+.MuiSwitch-switchBase.Mui-checked {
+  color: var(--ss-accent) !important;
+}
+.MuiSwitch-thumb {
+  border-radius: 0 !important;
+}
+.MuiSwitch-track {
+  border-radius: 0 !important;
+}
+.MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+  background-color: var(--ss-accent) !important;
+  opacity: 0.5 !important;
+}
+.MuiToggleButton-root.Mui-selected {
+  background-color: var(--ss-primary-soft) !important;
+  color: var(--ss-fg-shine) !important;
+}
+
+/* alphabet picker on library pages */
+.alphaPickerButton {
+  color: var(--ss-fg-faint) !important;
+  font-family: var(--ss-font-mono) !important;
+}
+.alphaPickerButton:hover {
+  color: var(--ss-fg-shine) !important;
+}
+.alphaPickerButton-selected {
+  color: var(--ss-fg-on-primary) !important;
+  background: var(--ss-accent) !important;
+}
+.alphaPickerButton-tv:focus {
+  background: var(--ss-accent) !important;
+  color: var(--ss-fg-on-primary) !important;
+}
+
+/* library toolbar: one green action, the count as a quiet readout */
+.MuiButtonGroup-root .MuiButtonGroup-grouped:not(.MuiButtonGroup-firstButton).MuiButton-containedPrimary {
+  background: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg) !important;
+  border-left: 1px solid var(--ss-line) !important;
+}
+.MuiButtonGroup-root .MuiButtonGroup-grouped:not(.MuiButtonGroup-firstButton).MuiButton-containedPrimary:hover {
+  background: #323232 !important;
+  color: var(--ss-fg-shine) !important;
+}
+.MuiToolbar-root .MuiChip-root {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ss-fg-faint) !important;
+  font-variant-numeric: tabular-nums;
+}
+.MuiToolbar-root .MuiTypography-h2 {
+  color: var(--ss-fg-shine);
+}
+
+/* --------------------------------------------------------------------------
+   9. Surfaces that float — menus, dialogs, action sheets, toasts
+   -------------------------------------------------------------------------- */
+.MuiPopover-paper,
+.MuiMenu-paper,
+.MuiDialog-paper,
+.dialog,
+.actionSheet,
+.formDialog,
+.focuscontainer.dialog {
+  background-color: var(--ss-bg-elev) !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-line-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  color: var(--ss-fg);
+}
+.layout-tv .dialog.dialog-fullscreen,
+.dialog-fullscreen {
+  border: 0;
+  box-shadow: none !important;
+}
+.formDialogHeader,
+.formDialogFooter {
+  background-color: var(--ss-bg-elev) !important;
+  border-color: var(--ss-line) !important;
+}
+.formDialogHeader .formDialogHeaderTitle,
+.dialog h3 {
+  font-family: var(--ss-font-display) !important;
+  color: var(--ss-fg-shine);
+}
+.MuiMenuItem-root,
+.actionSheetMenuItem {
+  font-family: var(--ss-font-mono) !important;
+  color: var(--ss-fg) !important;
+  transition: background-color var(--ss-dur-fast) var(--ss-ease);
+}
+.MuiMenuItem-root:hover,
+.actionSheetMenuItem:hover {
+  background-color: var(--ss-hover) !important;
+}
+.MuiMenuItem-root.Mui-selected,
+.actionSheetMenuItem:focus,
+.actionSheetMenuItem.show-focus:focus {
+  background-color: var(--ss-primary-soft) !important;
+  box-shadow: inset 2px 0 0 var(--ss-accent);
+  color: var(--ss-fg-shine) !important;
+}
+.MuiListItemIcon-root,
+.actionsheetMenuItemIcon {
+  color: var(--ss-fg-muted) !important;
+}
+.actionsheetDivider {
+  background: var(--ss-line) !important;
+}
+.MuiBackdrop-root:not(.MuiBackdrop-invisible),
+.dialogBackdropOpened {
+  background-color: var(--jss-scrim) !important;
+}
+.toast,
+.MuiSnackbarContent-root {
+  background: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg) !important;
+  border: 1px solid var(--ss-line-strong);
+  border-left: 2px solid var(--ss-accent);
+  box-shadow: none !important;
+  font-family: var(--ss-font-mono);
+}
+.MuiTooltip-tooltip {
+  background: var(--ss-bg-elev-hover) !important;
+  border: 1px solid var(--ss-line-strong);
+  border-radius: 0 !important;
+  font-family: var(--ss-font-mono) !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. Player — OSD, sliders, now-playing bar
+   -------------------------------------------------------------------------- */
+.videoOsdBottom,
+.osdHeader,
+.nowPlayingBar {
+  font-family: var(--ss-font-mono);
+}
+.skinHeader.osdHeader,
+.skinHeader.osdHead {
+  background: linear-gradient(rgba(11, 10, 11, 0.8), transparent) !important;
+  border-bottom: 0 !important;
+}
+.videoOsdBottom {
+  background: linear-gradient(to top, rgba(11, 10, 11, 0.85), transparent) !important;
+}
+.nowPlayingBar {
+  background: var(--ss-bg-elev) !important;
+  border-top: 1px solid var(--ss-line);
+}
+.osdTitle,
+.nowPlayingBarText .nowPlayingBarPrimaryText,
+.videoOsdTitle {
+  font-family: var(--ss-font-display) !important;
+  color: var(--ss-fg-shine);
+}
+.osdTimeText,
+.osdPositionText,
+.osdDurationText,
+.nowPlayingBarSecondaryText {
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-fg-muted) !important;
+}
+.mdl-slider-background-flex {
+  background: rgba(250, 253, 250, 0.18) !important;
+}
+.mdl-slider-background-upper {
+  background-color: rgba(250, 253, 250, 0.32) !important;
+}
+.mdl-slider-background-lower {
+  background-color: var(--ss-accent) !important;
+}
+.mdl-slider::-webkit-slider-thumb {
+  background: var(--ss-accent) !important;
+  border-radius: 0 !important;
+}
+.mdl-slider::-moz-range-thumb {
+  background: var(--ss-accent) !important;
+  border-radius: 0 !important;
+}
+.sliderBubble {
+  background: var(--ss-bg-elev-hover) !important;
+  border: 1px solid var(--ss-line-strong);
+  border-radius: 0 !important;
+  color: var(--ss-fg-shine);
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.videoOsdBottom .paper-icon-button-light,
+.nowPlayingBar .paper-icon-button-light {
+  color: var(--ss-fg) !important;
+}
+.videoOsdBottom .paper-icon-button-light:hover,
+.nowPlayingBar .paper-icon-button-light:hover {
+  color: var(--ss-fg-shine) !important;
+  background: var(--ss-hover) !important;
+}
+.upNextDialog,
+.upNextContainer {
+  background: var(--ss-bg-elev) !important;
+  border: 1px solid var(--ss-line-strong);
+}
+.upNextDialog-countdownText {
+  color: var(--ss-accent) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   11. Login and user picker
+   -------------------------------------------------------------------------- */
+#loginPage .padded-left.padded-right,
+.manualLoginForm,
+.visualLoginForm {
+  font-family: var(--ss-font-mono);
+}
+#loginPage h1,
+.loginDisclaimer {
+  font-family: var(--ss-font-display) !important;
+  color: var(--ss-fg-shine);
+}
+.loginDisclaimer {
+  color: var(--ss-fg-muted);
+  font-family: var(--ss-font-mono) !important;
+}
+#loginPage .manualLoginForm,
+#loginPage .readOnlyContent,
+#loginPage .visualLoginForm {
+  max-width: 26em;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#loginPage .manualLoginForm::before {
+  content: '';
+  display: block;
+  width: 3.5em;
+  height: 3em;
+  margin: 0 auto 1.25em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 103 89'%3E%3Cpath fill='%2366ef73' fill-rule='evenodd' d='M51.5 0L0 89H103L51.5 0ZM23.8643 80.151H87.6468L71.6884 52.5724L23.8643 80.151ZM65.5911 42.0354L60.7383 33.649L46.1956 42.0354H65.5911ZM56.14 25.7024L51.5 17.6837L42.2125 33.7339L56.14 25.7024ZM32.0977 51.2138L20.2949 71.6111L55.6656 51.2138H32.0977Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html:has(#loginPage.is-active) .skinHeader .pageTitle {
+  visibility: hidden;
+}
+#loginPage .sectionTitle {
+  font-size: 1.5em;
+  margin-bottom: 1em;
+}
+#loginPage .readOnlyContent .raised.cancel {
+  background: transparent !important;
+  border: 1px solid var(--ss-line) !important;
+  color: var(--ss-fg-muted) !important;
+}
+#loginPage .readOnlyContent .raised.cancel:hover {
+  border-color: var(--ss-line-strong) !important;
+  color: var(--ss-fg-shine) !important;
+}
+#loginPage .cardImageContainer,
+.userProfileImage {
+  background-color: var(--ss-bg-elev) !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. Dashboard and settings (MUI pages)
+   -------------------------------------------------------------------------- */
+.MuiTableCell-head {
+  color: var(--ss-fg-faint) !important;
+  font-weight: 500 !important;
+}
+.MuiTableCell-root {
+  border-bottom-color: var(--ss-line) !important;
+}
+.MuiLinearProgress-root {
+  background-color: var(--ss-line) !important;
+}
+.MuiLinearProgress-bar {
+  background-color: var(--ss-accent) !important;
+}
+.MuiChip-root {
+  border-color: var(--ss-line-strong) !important;
+  font-family: var(--ss-font-mono) !important;
+}
+.MuiAlert-root {
+  border: 1px solid var(--ss-line-strong);
+}
+.MuiTab-root {
+  text-transform: none !important;
+  font-family: var(--ss-font-mono) !important;
+}
+.MuiTabs-indicator {
+  background-color: var(--ss-accent) !important;
+  height: 2px !important;
+}
+.MuiCard-root,
+.dashboardSection .paperList,
+.paperList {
+  background-color: var(--ss-bg-elev) !important;
+  border: 1px solid var(--ss-line);
+  box-shadow: none !important;
+}
+
+/* dashboard help links: text colour with a green underline, not whole green paragraphs */
+.MuiLink-root,
+.fieldDescription a,
+.button-link.emby-button {
+  color: var(--ss-fg) !important;
+  text-decoration: underline !important;
+  text-decoration-color: var(--ss-accent) !important;
+  text-underline-offset: 3px;
+}
+.MuiLink-root:hover,
+.fieldDescription a:hover {
+  color: var(--ss-fg-shine) !important;
+}
+
+/* filter chips: neutral surface; the selected one gets the nav's green underline */
+.MuiChip-filledDefault,
+.MuiChip-filled.MuiChip-colorDefault {
+  background-color: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg-muted) !important;
+}
+.MuiChip-filledDefault:hover {
+  color: var(--ss-fg-shine) !important;
+}
+.MuiChip-filledPrimary,
+.MuiChip-filled.MuiChip-colorPrimary {
+  background-color: var(--ss-bg-elev-hover) !important;
+  color: var(--ss-fg-shine) !important;
+  box-shadow: inset 0 -2px 0 var(--ss-accent);
+}
+
+/* loading: the passoca triangle animation (rendered from passoca's Lottie dark.json,
+   served by Jellyfin at /web/jellyssoca/loader.webp) replaces the Material spinner */
+.mdl-spinner,
+.docspinner {
+  background: url('/web/jellyssoca/loader.webp') center / contain no-repeat;
+}
+.mdl-spinner .mdl-spinner__layer {
+  display: none !important;
+}
+.mdlSpinnerActive {
+  animation: none !important;
+}
+.docspinner {
+  height: 12vh;
+  width: 12vh;
+  margin-left: -6vh;
+  margin-top: -6vh;
+}
+.MuiCircularProgress-root {
+  background: url('/web/jellyssoca/loader.webp') center / contain no-repeat;
+}
+.MuiCircularProgress-root .MuiCircularProgress-svg {
+  visibility: hidden;
+}
+.splashLogo {
+  background-image: url('/web/jellyssoca/loader.webp') !important;
+  background-size: 18vh !important;
+}
+.progressring-spiner {
+  border-color: var(--ss-accent) !important;
+  color: var(--ss-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   13. Layout sizes — TV reads from three metres, phones in one hand
+   -------------------------------------------------------------------------- */
+.layout-tv {
+  --jss-frame: 4px;
+}
+.layout-tv .sectionTitle {
+  font-size: 1.2em;
+}
+.layout-tv .itemName {
+  font-size: 2.6em;
+}
+.layout-tv .cardText {
+  font-size: 0.8em;
+}
+/* mono is too wide at TV size: titles under posters use the display face, the year stays mono */
+.layout-tv .cardText-first,
+.layout-tv .cardText-first bdi {
+  font-family: var(--ss-font-display) !important;
+}
+.layout-tv .cardText-secondary {
+  font-size: 0.85em;
+}
+.layout-tv .cardBox-bottompadded {
+  margin-bottom: 0.6em !important;
+}
+.layout-tv .card.show-animation:focus > .cardBox {
+  transform: scale(1.06);
+}
+
+/* TV focus mode without animation (the Android app on TVs) pads every card with a
+   transparent border for Jellyfin's own ring. Drop it so the square frame hugs the image
+   and the images start under the section title. */
+.card.show-focus:not(.show-animation) .cardBox:not(.visualCardBox) .cardScalable,
+.card.show-focus:not(.show-animation) .cardBox.visualCardBox {
+  border-width: 0 !important;
+}
+/* TV rhythm: one step between a title and its row, two between sections */
+.layout-tv .verticalSection {
+  margin-bottom: 0.25em;
+}
+.layout-tv .sectionTitle {
+  margin-top: 0;
+  margin-bottom: 0.1em;
+}
+.layout-tv .headerTabs .emby-tab-button {
+  padding-top: 0.5em !important;
+  padding-bottom: 0.5em !important;
+}
+.layout-tv .skinHeader .headerLeft {
+  padding-left: calc(max(0px, 3.3%) - 0.6em);
+}
+
+@media (max-width: 50em) {
+  .trackSelectionFieldContainer .selectContainer {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .itemName,
+  .itemName.infoText {
+    font-size: 1.6em;
+  }
+  .sectionTitle {
+    font-size: 1.15em;
+  }
+  .cardText {
+    font-size: 0.85em;
+  }
+  .detailButton-content {
+    padding: 0.5em !important;
+  }
+}
+
+/* motion off for people who ask for it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .card.show-animation:focus > .cardBox {
+    transform: none !important;
+  }
+}

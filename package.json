@@ -1,0 +1,1 @@
+{"name":"jellyssoca","private":true,"type":"module","devDependencies":{"dssoca":"0.22.0","esbuild":"^0.28.2","lottie-web":"^5.13.0","playwright-core":"~1.59.1"}}
