@@ -53,3 +53,7 @@ package's `tokens.css` + `vanilla.css` + `vanilla.js`:
 
 Undo: `docker exec -u 0 jellyfin sed -i -e 's#<link rel="stylesheet" href="jellyssoca/jellyssoca.css[^"]*">##' -e 's#<script defer src="jellyssoca/jellyssoca.js[^"]*"></script>##' /jellyfin/jellyfin-web/index.html`
 Missing dssoca pieces are filed upstream: httpassoca/dssoca#152–#158.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
