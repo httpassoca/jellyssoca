@@ -607,26 +607,96 @@ function strips() {
   return out
 }
 
+// Everything outside our strips (Jellyfin's title page, settings, search, its menus) gets one
+// geometric D-pad model on the TV instead of Jellyfin's focus manager: the nearest focusable
+// thing in the pressed direction, inside the open menu if there is one. Fields never swallow
+// Up/Down; text fields keep Left/Right until the caret reaches an edge.
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+function openMenu() {
+  const dlgs = [...document.querySelectorAll('dialog[open], .dialogContainer .dialog, .actionSheet')].filter(
+    (d) => d.getClientRects().length && getComputedStyle(d).visibility !== 'hidden',
+  )
+  return dlgs[dlgs.length - 1] || null
+}
+function shown(el) {
+  if (el.closest('.hide, [hidden], [inert], [aria-hidden="true"]')) return false
+  const r = el.getBoundingClientRect()
+  if (!r.width || !r.height) return false
+  const cs = getComputedStyle(el)
+  return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0
+}
+function candidates() {
+  const menu = openMenu()
+  const roots = menu
+    ? [menu]
+    : [jssOn() ? document.querySelector('#jss-shell .jss-top') : document.querySelector('.skinHeader'), document.querySelector('.page:not(.hide)')].filter(Boolean)
+  const all = roots.flatMap((r) => [...r.querySelectorAll(FOCUSABLE)]).filter(shown)
+  const set = new Set(all)
+  // a focusable inside another focusable (a card's inner button) — keep the outer one
+  return all.filter((el) => { let p = el.parentElement; while (p) { if (set.has(p)) return false; p = p.parentElement } return true })
+}
+function spatialTarget(from, dir) {
+  const r = from.getBoundingClientRect()
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+  let best = null, bestScore = Infinity
+  for (const el of candidates()) {
+    if (el === from || el.contains(from) || from.contains(el)) continue
+    const b = el.getBoundingClientRect()
+    // sideways moves stay on roughly the same line; never leap across the screen to the header
+    if (Math.abs(dir) === 1 && (b.bottom < r.top - r.height || b.top > r.bottom + r.height)) continue
+    const bx = b.left + b.width / 2, by = b.top + b.height / 2
+    let main, cross
+    if (dir === 2) { if (by <= cy || b.top < r.bottom - r.height / 2) continue; main = Math.max(0, b.top - r.bottom); cross = b.right < r.left ? r.left - b.right : b.left > r.right ? b.left - r.right : 0 }
+    else if (dir === -2) { if (by >= cy || b.bottom > r.top + r.height / 2) continue; main = Math.max(0, r.top - b.bottom); cross = b.right < r.left ? r.left - b.right : b.left > r.right ? b.left - r.right : 0 }
+    else if (dir === 1) { if (bx <= cx || b.left < r.right - r.width / 2) continue; main = Math.max(0, b.left - r.right); cross = b.bottom < r.top ? r.top - b.bottom : b.top > r.bottom ? b.top - r.bottom : 0 }
+    else { if (bx >= cx || b.right > r.left + r.width / 2) continue; main = Math.max(0, r.left - b.right); cross = b.bottom < r.top ? r.top - b.bottom : b.top > r.bottom ? b.top - r.bottom : 0 }
+    // ties go to reading order: the left edge for vertical moves, the top edge for horizontal ones
+    const score = main + cross * 3 + Math.abs(Math.abs(dir) === 2 ? b.left - r.left : b.top - r.top) * 0.05
+    if (score < bestScore) { bestScore = score; best = el }
+  }
+  return best
+}
+function textCaretInside(el, dir) {
+  if (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|password|email|url|tel|number|)$/.test(el.type))) {
+    if (Math.abs(dir) === 2) return false
+    try {
+      const at = dir === -1 ? el.selectionStart : el.selectionEnd
+      return dir === -1 ? at > 0 : at < el.value.length
+    } catch { return false }
+  }
+  return false
+}
+function moveSpatial(e, a, dir) {
+  // every TV page, ours or Jellyfin's, except the player, whose arrows seek
+  if (mode() !== 'tv' || route().path === '/video') return false
+  if (textCaretInside(a, dir)) return false
+  // pressing the opposite way goes back to where you just came from
+  const back = S.lastMove && S.lastMove.to === a && S.lastMove.dir === -dir && S.lastMove.from.isConnected && shown(S.lastMove.from) && S.lastMove.from
+  const target = back || spatialTarget(a && a !== document.body ? a : document.querySelector('#jss-shell .jss-top a.active') || document.body, dir)
+  if (!target) {
+    // nothing that way: still stop fields and Jellyfin from doing something surprising
+    if (/INPUT|SELECT|TEXTAREA/.test(a?.tagName)) { e.preventDefault(); e.stopImmediatePropagation(); return true }
+    return false
+  }
+  e.preventDefault()
+  e.stopImmediatePropagation()
+  S.lastMove = { from: a, to: target, dir }
+  target.focus({ preventScroll: true })
+  if (target.closest('#jss-shell, .skinHeader')) window.scrollTo({ top: 0 })
+  else target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  return true
+}
+
 function onKey(e) {
   const dir = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[e.key]
   const a = document.activeElement
   if (onShortcut(e)) return
   if (!dir || e.altKey || e.ctrlKey || e.metaKey) return
+  if (openMenu()) return void moveSpatial(e, a, dir)
   const list = strips()
   const si = list.findIndex((s) => s.els.includes(a))
-  if (si < 0) {
-    // from Jellyfin's own page content, Up at the very top climbs into our top bar
-    if (dir === -2 && mode() === 'tv' && jssOn() && !a.closest('#jss-shell')) {
-      const r = a.getBoundingClientRect()
-      const topH = document.querySelector('#jss-shell .jss-top')?.getBoundingClientRect().bottom || 0
-      if (r.top < topH + 140 && window.scrollY < 4) {
-        queueMicrotask(() => {
-          if (document.activeElement === a) document.querySelector('#jss-shell .jss-top a.active, #jss-shell .jss-top .tab')?.focus()
-        })
-      }
-    }
-    return
-  }
+  if (si < 0) return void moveSpatial(e, a, dir)
   const s = list[si]
   const ei = s.els.indexOf(a)
   let target = null
@@ -640,6 +710,8 @@ function onKey(e) {
       else target = to.els[0]
     }
   }
+  // no strip that way (e.g. Down from the top bar on a title page): hand over to the geometric model
+  if (!target && Math.abs(dir) === 2) { if (moveSpatial(e, a, dir)) return }
   e.preventDefault()
   e.stopImmediatePropagation()
   if (!target) return

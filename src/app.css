@@ -624,3 +624,20 @@ html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .trackSelections .s
 @media (max-width: 1100px) {
   html[data-jss='on'][data-jss-mode='desktop'] .itemDetailPage .detailSection { display: block !important; }
 }
+
+/* TV title page: Jellyfin's TV layout sets a 20px root, so its em-sized parts (buttons, cast
+   cards, credits) come out poster-sized inside a 960px-wide view. Bring the page back to the
+   same scale as our own TV pages. */
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage { font-size: 13px !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .detailButton { font-size: 13px !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .overview { font-size: 14px !important; line-height: 1.6 !important; max-inline-size: none !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage :is(.itemTags, .itemExternalLinks, .itemDetailsGroup, .trackSelections) { font-size: 13px !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .sectionTitle { font-size: 16px !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .tagline { font-size: 16px !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .detailSection { max-inline-size: none !important; }
+html[data-jss-mode='tv'][data-jss='on'] .itemDetailPage .trackSelections .selectContainer { max-inline-size: 420px !important; }
+/* one focus language on Jellyfin's pages too: the square green frame */
+html[data-jss-mode='tv'][data-jss='on'] .page :is(a, button, select, input, textarea, [tabindex]):not(.btnPlay):not(.btnResume):focus {
+  outline: 3px solid var(--ss-primary) !important;
+  outline-offset: -3px;
+}
