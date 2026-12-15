@@ -7,6 +7,21 @@ focus, selection, progress and the one primary action (Play).
 Works in the Jellyfin web client and every client built on it: browsers, Jellyfin Media Player, the Android and
 iOS apps, and the LG and Samsung TV apps. The native Android TV / Fire TV app does not load custom CSS.
 
+![Home: hero for the film you were watching, then continue watching](docs/screenshots/home.webp)
+
+| Library | Title page |
+| --- | --- |
+| ![Films library: sort, show and genre controls over a poster grid](docs/screenshots/library.webp) | ![Title page: logo, metadata, resume and actions over the backdrop](docs/screenshots/details.webp) |
+
+![TV layout: hero, rows and the focused card in green](docs/screenshots/tv.webp)
+
+| Phone | Sign in |
+| --- | --- |
+| <img src="docs/screenshots/mobile.webp" alt="Phone layout: hero, continue watching and the bottom nav" width="300"> | <img src="docs/screenshots/login.webp" alt="Sign-in page with the passoca mark" width="300"> |
+
+Screenshots come from a throwaway Jellyfin with public-domain and Blender open films; posters and
+artwork are TMDB's.
+
 ## Loader
 
 `loader/` turns passoca's Lottie (`dark.json`, the triangle mark) into `loader.webp`: `render.mjs` renders
